@@ -8,7 +8,7 @@ synchronisés.
 
 | Format | Ce qu'il faut fournir |
 | --- | --- |
-| `.mf4`, `.dat` | Le fichier seul. Un DBC optionnel décode les trames CAN brutes. |
+| `.mf4`, `.dat` | Le fichier seul. Un DBC optionnel décode les trames CAN brutes (par exemple d'un enregistreur [CANedge](https://www.csselectronics.com/products/can-bus-data-logger-4g-lte-canedge3-gnss)). |
 | `.blf` | Le fichier et une base de communication `.dbc` ou `.arxml`, obligatoire. |
 | `.mat` | Le fichier seul (export de simulation Simulink). |
 | `.csv` | Le fichier seul. |
