@@ -92,8 +92,8 @@ describe('table de mesure des curseurs', () => {
         const [first, second] = S.plots;
         expect(text(first, '[data-time="a"]')).toBe('1.000');
         expect(text(first, '[data-time="d"]')).toBe('2.000');
-        expect(text(first, '[data-sig="3"][data-col="a"]')).toBe('1.00');
-        expect(text(first, '[data-sig="12"][data-col="b"]')).toBe('4500.00');
+        expect(text(first, '[data-sig="3"][data-col="a"]')).toBe('1.000');
+        expect(text(first, '[data-sig="12"][data-col="b"]')).toBe('4500.000');
         expect(text(first, '[data-sig="12"][data-col="d"]')).toBe('3000.0');
         expect(text(second, '[data-sig="7"][data-col="d"]')).toBe('0.0020');
     });
@@ -104,7 +104,7 @@ describe('table de mesure des curseurs', () => {
         S.plots.forEach(updateCursorReadout);
         flush();
         expect(columnsFromStyle(wrapper)).toEqual(columnsFromDom(wrapper));
-        expect(columnsFromStyle(wrapper)).toEqual({ a: '7', b: '7', d: '6', unit: '7' });
+        expect(columnsFromStyle(wrapper)).toEqual({ a: '8', b: '8', d: '6', unit: '7' });
     });
 
     it('suit les textes qui raccourcissent quand un curseur est retire', () => {
@@ -130,7 +130,7 @@ describe('table de mesure des curseurs', () => {
         legend.innerHTML = '';
         legend.appendChild(buildTable([{ idx: 7, unit: 'bar_abs' }], false));
         updateCursorReadout(plot);
-        expect(text(plot, '[data-sig="7"][data-col="a"]')).toBe('0.00');
+        expect(text(plot, '[data-sig="7"][data-col="a"]')).toBe('0.001');
         flush();
         expect(columnsFromStyle(wrapper)).toEqual(columnsFromDom(wrapper));
     });
@@ -146,6 +146,6 @@ describe('table de mesure des curseurs', () => {
         plot.signals.push(9);
         plot.cachedData[9] = plot.cachedData[7];
         updateCursorReadout(plot);
-        expect(text(plot, '[data-sig="9"][data-col="a"]')).toBe('0.00');
+        expect(text(plot, '[data-sig="9"][data-col="a"]')).toBe('0.001');
     });
 });
