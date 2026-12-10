@@ -49,8 +49,8 @@ cp .env.example .env            # then fill in the values
 python server.py                # http://localhost:5000
 ```
 
-The server boots with two demo sources (a real OBD2 MF4 recording and a synthetic
-dataset), so you can poke around before uploading anything.
+The server boots with two demo sources (an anonymized real vehicle MF4 recording and a
+synthetic dataset), so you can poke around before uploading anything.
 
 ### Frontend
 

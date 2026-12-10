@@ -12,45 +12,30 @@ Les mappings sont stockés au format JSON avec l'extension `.json`.
 {
   "id": "mapping_default",
   "name": "Default Mapping",
-  "description": "Mapping standard pour les données OBD2",
-  "created": "2024-01-15T10:30:00Z",
-  "modified": "2024-01-15T14:45:00Z",
+  "description": "Mapping standard pour l'enregistrement de démonstration",
+  "created": "2026-01-01T00:00:00Z",
+  "modified": "2026-01-01T00:00:00Z",
   "variables": [
     {
       "id": "mapping_1",
-      "name": "VehicleSpeed",
-      "description": "Vitesse véhicule en km/h",
+      "name": "WheelSpeedFL",
+      "description": "Vitesse roue avant gauche",
       "unit": "km/h",
       "aliases": [
-        "Vxx_vh_spd",
-        "Vxx_vs",
-        "Vxx_vh_spd_20ms",
-        "Vxx_vh_spd_10ms",
-        "OBD_VehicleSpeed"
+        "WheelSpeed_FL",
+        "WhlSpd_FL",
+        "Wheel_Speed_Front_Left"
       ]
     },
     {
       "id": "mapping_2",
-      "name": "EngineRPM",
-      "description": "Régime moteur",
-      "unit": "rpm",
+      "name": "EngineTorque",
+      "description": "Couple moteur",
+      "unit": "Nm",
       "aliases": [
-        "Vxx_eng_rpm",
-        "Vxx_n_mot",
-        "OBD_EngineRPM",
-        "Engine_Speed"
-      ]
-    },
-    {
-      "id": "mapping_3",
-      "name": "CoolantTemp",
-      "description": "Température liquide de refroidissement",
-      "unit": "°C",
-      "aliases": [
-        "Vxx_t_cool",
-        "Vxx_eng_coolant_temp",
-        "OBD_CoolantTemp",
-        "Engine_Coolant_Temperature"
+        "Engine_Torque",
+        "EngTrq",
+        "Torque_Actual"
       ]
     }
   ]
@@ -69,9 +54,9 @@ Le système de mapping permet de :
 
 ```python
 # Le script utilise le nom interne
-signal = resolve_signal("VehicleSpeed", available_signals)
-# Retourne "Vxx_vh_spd" si présent dans available_signals
-# Ou "OBD_VehicleSpeed" si c'est celui qui est disponible
+signal = resolve_signal("WheelSpeedFL", available_signals)
+# Retourne "WheelSpeed_FL" si présent dans available_signals
+# Ou "WhlSpd_FL" si c'est celui qui est disponible
 ```
 
 ## API Endpoints

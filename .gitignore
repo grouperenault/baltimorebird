@@ -107,6 +107,7 @@ logs/
 !src/backend/examples/*.mf4
 !src/backend/examples/*.dbc
 !src/backend/examples/*.MF4
+!src/backend/data/default/mf4/DEMO.mf4
 !src/backend/examples/*.DBC
 
 # -----------------------------------------------------------------------------
