@@ -43,29 +43,29 @@ def init_layouts(base_dir: Path = BASE_DIR) -> None:
 def _create_demo_layout_if_missing() -> None:
     if _demo_layouts_dir is None:
         return
-    demo_file = _demo_layouts_dir / "demo_obd2.json"
+    demo_file = _demo_layouts_dir / "demo_overview.json"
     if demo_file.exists():
         return
 
     demo_layout = {
-        "id": "demo_obd2",
-        "name": "OBD2 Overview",
-        "description": "Vue d'ensemble des données OBD2",
+        "id": "demo_overview",
+        "name": "Demo Overview",
+        "description": "Vue d'ensemble de l'enregistrement de démonstration",
         "version": LAYOUT_VERSION,
         "created_at": utc_now_iso(),
         "updated_at": utc_now_iso(),
         "is_demo": True,
         "tabs": [
             {
-                "name": "Moteur",
+                "name": "Dynamique",
                 "plots": [
                     {
                         "flex": 1.5,
-                        "signals": [{"name": "VehicleSpeed", "style": {"color": "#fab387", "width": 2, "dash": ""}}],
+                        "signals": [{"name": "WheelSpeedFL", "style": {"color": "#fab387", "width": 2, "dash": ""}}],
                     },
                     {
                         "flex": 1,
-                        "signals": [{"name": "EngineRPM", "style": {"color": "#89b4fa", "width": 1.5, "dash": ""}}],
+                        "signals": [{"name": "EngineTorque", "style": {"color": "#89b4fa", "width": 1.5, "dash": ""}}],
                     },
                 ]
             }

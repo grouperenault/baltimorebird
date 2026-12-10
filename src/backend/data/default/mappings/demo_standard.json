@@ -1,0 +1,42 @@
+{
+  "id": "mapping_default",
+  "name": "Default Mapping",
+  "description": "Mapping standard pour l'enregistrement de démonstration",
+  "created": "2026-01-01T00:00:00Z",
+  "modified": "2026-01-01T00:00:00Z",
+  "variables": [
+    {
+      "id": "mapping_1",
+      "name": "WheelSpeedFL",
+      "description": "Vitesse roue avant gauche",
+      "unit": "km/h",
+      "aliases": [
+        "WheelSpeed_FL",
+        "WhlSpd_FL",
+        "Wheel_Speed_Front_Left"
+      ]
+    },
+    {
+      "id": "mapping_2",
+      "name": "EngineTorque",
+      "description": "Couple moteur",
+      "unit": "Nm",
+      "aliases": [
+        "Engine_Torque",
+        "EngTrq",
+        "Torque_Actual"
+      ]
+    },
+    {
+      "id": "mapping_3",
+      "name": "OilTemperature",
+      "description": "Température d'huile",
+      "unit": "degC",
+      "aliases": [
+        "Oil_Temp",
+        "OilTemp",
+        "Engine_Oil_Temperature"
+      ]
+    }
+  ]
+}

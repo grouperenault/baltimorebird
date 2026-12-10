@@ -107,6 +107,7 @@ logs/
 !src/backend/examples/*.mf4
 !src/backend/examples/*.dbc
 !src/backend/examples/*.MF4
+!src/backend/data/default/mf4/DEMO.mf4
 !src/backend/examples/*.DBC
 
 # -----------------------------------------------------------------------------
@@ -185,3 +186,8 @@ src/backend/metrics_data/daily_stats.json
 
 #Ignore vscode AI rules
 .github\instructions\codacy.instructions.md
+
+# Rapports generes par les executions d analyses (seul le rapport DEMO, et sa provenance, est versionne)
+src/backend/reports/*
+!src/backend/reports/demo.html
+!src/backend/reports/demo.json

@@ -79,10 +79,9 @@ CONVERSION_DISABLED_MESSAGE = (
 
 DATA_SOURCES = {
     "mf4": {
-        "name": "OBD2 Data (MF4)",
-        "description": "Real automotive data from MF4 file",
-        "mf4_file": "data/default/mf4/00000002.mf4",
-        "dbc_file": "data/default/dbc/11-bit-OBD2-v4.0.dbc",
+        "name": "Demo Data (MF4)",
+        "description": "Anonymized real vehicle recording, normalized signals",
+        "mf4_file": "data/default/mf4/DEMO.mf4",
     },
     "synthetic": {
         "name": "Synthetic Data",

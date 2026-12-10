@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OBD2 Analysis Report - Demo</title>
+    <title>Demo Analysis Report</title>
 
     <!-- KaTeX for LaTeX rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -560,7 +560,7 @@
 <body>
     <div class="report-container">
         <header class="report-header">
-            <h1>OBD2 Analysis Report</h1>
+            <h1>Demo Analysis Report</h1>
             <p class="report-subtitle">Comprehensive analysis of vehicle telemetry data from highway driving session</p>
             <div class="report-meta">
                 <div class="report-meta-item">
@@ -572,17 +572,10 @@
                 </div>
                 <div class="report-meta-item">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                    <span>Author: Geoffrey</span>
-                </div>
-                <div class="report-meta-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                         <polyline points="14 2 14 8 20 8"/>
                     </svg>
-                    <span>Source: 00000002.mf4</span>
+                    <span>Source: DEMO.mf4</span>
                 </div>
             </div>
         </header>
@@ -609,7 +602,7 @@
                 <h1 class="section-title" id="overview">Overview</h1>
                 
                 <div class="text-block">
-                    <p>This report presents a comprehensive analysis of vehicle telemetry data collected during a <strong>50-minute highway driving session</strong>. The data was captured using an OBD2 interface and decoded using the standard 11-bit OBD2 DBC specification.</p>
+                    <p>This report presents a comprehensive analysis of vehicle telemetry data collected during a <strong>50-minute highway driving session</strong>.</p>
                     <p>The analysis covers <strong>24 signals</strong> including engine parameters, vehicle dynamics, and environmental sensors. A total of <strong>3,000,000+ data points</strong> were processed.</p>
                 </div>
                 
@@ -1079,12 +1072,11 @@ anomalies = df.with_columns([
 import polars as pl
 from asammdf import MDF
 
-# Load MF4 with DBC decoding
-mdf = MDF("00000002.mf4")
-decoded = mdf.extract_bus_logging(database_files={"CAN": [("11-bit-OBD2-v4.0.dbc", 0)]})
+# Load MF4
+mdf = MDF("DEMO.mf4")
 
 # Convert to Polars DataFrame
-df = pl.from_pandas(decoded.to_dataframe())
+df = pl.from_pandas(mdf.to_dataframe())
 
 # Resample to 10ms raster
 df = df.group_by_dynamic("timestamp", every="10ms").agg([

@@ -16,7 +16,7 @@ Depuis l'espace EDA :
    d'ouvrir des fichiers volumineux rapidement.
 
 Un serveur de démonstration expose déjà deux sources d'exemple (un enregistrement
-OBD2 réel et un jeu de données synthétique), utilisables sans import pour se
+véhicule réel anonymisé et un jeu de données synthétique), utilisables sans import pour se
 familiariser avec l'interface.
 
 ## 2. Explorer les signaux

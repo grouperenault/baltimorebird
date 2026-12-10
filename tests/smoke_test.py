@@ -25,8 +25,8 @@ from typing import Any, Dict, Optional
 import requests
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent / "src" / "backend"
-DEMO_MF4 = BACKEND_DIR / "data" / "default" / "mf4" / "00000002.mf4"
-DEMO_DBC = BACKEND_DIR / "data" / "default" / "dbc" / "11-bit-OBD2-v4.0.dbc"
+DEMO_MF4 = BACKEND_DIR / "data" / "default" / "mf4" / "DEMO.mf4"
+SMOKE_DBC = b'VERSION ""\n\nBU_:\n\nBO_ 256 Smoke: 8 Vector__XXX\n SG_ Value : 0|16@1+ (1,0) [0|65535] "" Vector__XXX\n'
 
 PASSWORD = "SmokeTest!12345"
 
@@ -120,13 +120,12 @@ class SmokeTestRunner:
             )
         self.check("Upload mf4 (nom avec underscores) -> 201", res.status_code == 201, res.text[:200])
 
-        with DEMO_DBC.open("rb") as fh:
-            res = requests.post(
-                self.url("/api/storage/files/dbc"),
-                headers=headers,
-                files={"file": ("smoke_obd2.dbc", fh)},
-                timeout=30,
-            )
+        res = requests.post(
+            self.url("/api/storage/files/dbc"),
+            headers=headers,
+            files={"file": ("smoke.dbc", SMOKE_DBC)},
+            timeout=30,
+        )
         self.check("Upload dbc -> 201", res.status_code == 201, res.text[:200])
 
         long_name = "05-12-2025_DZ110Entry_VC827_A212_0100H_D149_0212_VC_1_PVALs_AU-PT_PTM01_Test1_NORMAL_" \
@@ -231,11 +230,11 @@ class SmokeTestRunner:
         )
 
         long_eda_name = "smoke_eda_" + "y" * 110 + ".mf4"
-        with DEMO_MF4.open("rb") as mf4, DEMO_DBC.open("rb") as dbc:
+        with DEMO_MF4.open("rb") as mf4:
             res = requests.post(
                 self.url("/api/eda/upload"),
                 headers=self.bearer(token),
-                files={"file": (long_eda_name, mf4), "dbc": ("smoke_eda.dbc", dbc)},
+                files={"file": (long_eda_name, mf4)},
                 timeout=120,
             )
         self.check("Upload EDA authentifie (nom tres long) -> 200", res.status_code == 200, res.text[:200])
@@ -283,10 +282,10 @@ class SmokeTestRunner:
         res = requests.post(self.url("/api/source/mf4"), timeout=60)
         self.check("Source demo mf4 sans token -> 200", res.status_code == 200, res.text[:150])
 
-        with DEMO_MF4.open("rb") as mf4, DEMO_DBC.open("rb") as dbc:
+        with DEMO_MF4.open("rb") as mf4:
             res = requests.post(
                 self.url("/api/eda/upload"),
-                files={"file": ("anon_session.mf4", mf4), "dbc": ("anon_session.dbc", dbc)},
+                files={"file": ("anon_session.mf4", mf4)},
                 timeout=120,
             )
         self.check("Upload EDA anonyme -> 200 (fichier temporaire)", res.status_code == 200, res.text[:200])
@@ -315,8 +314,8 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://localhost:5000", help="URL du backend a tester")
     args = parser.parse_args()
 
-    if not DEMO_MF4.exists() or not DEMO_DBC.exists():
-        print(f"Fichiers de demo introuvables sous {BACKEND_DIR / 'data' / 'default'}")
+    if not DEMO_MF4.exists():
+        print(f"Fichier de demo introuvable: {DEMO_MF4}")
         return 1
 
     try:

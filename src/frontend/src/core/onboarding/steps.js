@@ -99,7 +99,7 @@ export const TOUR_STEPS = [
         title: 'Tracez vos signaux',
                 paragraphs: [
             'Glissez un signal vers la zone de droite pour l\'afficher dans le temps. Selectionnez-en plusieurs avec Ctrl ou Alt avant de les deposer.',
-            'La bande Nouveau graphique, en bas, cree un panneau supplementaire dans l\'onglet courant.',
+            'Une fois un graphique trace, la bande Nouveau graphique apparait en bas pendant le glisser : elle cree un panneau supplementaire dans l\'onglet courant.',
         ],
         targets: [
             {
@@ -109,8 +109,8 @@ export const TOUR_STEPS = [
                 radius: 10,
             },
             {
-                selectors: ['.tab-content.active .drop-zone', '.drop-zone'],
-                label: 'Nouveau graphique',
+                selectors: ['.tab-content.active .empty-plot', '.tab-content.active .plots-wrapper'],
+                label: 'Deposez ici',
                 padding: 6,
                 radius: 10,
             },
@@ -160,7 +160,7 @@ export const TOUR_STEPS = [
         note: 'Les curseurs peuvent etre synchronises entre onglets depuis la barre d\'outils.',
         targets: [
             {
-                selectors: ['.tab-content.active .ruler-tool[data-action="add-cursor"]', '#addCursorBtn'],
+                selectors: ['.tab-content.active .ruler-controls [data-action="add-cursor"]', '#addCursorBtn'],
                 label: 'Posez un curseur',
                 padding: 6,
                 radius: 8,
@@ -210,7 +210,7 @@ export const TOUR_STEPS = [
         interactive: true,
         paragraphs: [
             'L\'export de l\'onglet produit une image annotee : ajoutez fleches, cadres et texte avant d\'enregistrer, Ctrl+Z annule la derniere annotation.',
-            'La vue Rapports rassemble les analyses generees, pour les relire et les transmettre.',
+            'La section Reporting rassemble les rapports generes, pour les relire et les transmettre, et l\'editeur qui les produit.',
         ],
         link: { label: 'Ouvrir la documentation', href: DOCUMENTATION_URL },
         targets: [
@@ -222,7 +222,7 @@ export const TOUR_STEPS = [
             },
             {
                 selectors: ['.nav-item[data-view="reports"]'],
-                label: 'Vos rapports',
+                label: 'Reporting',
                 padding: 4,
                 radius: 8,
             },

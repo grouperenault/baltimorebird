@@ -22,10 +22,10 @@ import {
 // (~30k+ noeuds) rend le rendu initial lent et chaque reflow (resize, etc.)
 // tres couteux. On ne monte donc que la fenetre visible (+ marge): un conteneur
 // "sizer" porte la hauteur totale et positionne en absolu les items visibles.
-// Inset horizontal/vertical de la liste: .sidebar-signals fournit deja 14px
-// de padding a la section, 6px suffit ici pour l'aeration propre a la liste
+// Inset horizontal/vertical de la liste: .sidebar-signals fournit deja 8px
+// de padding a la section, 3px suffisent ici pour l'aeration propre a la liste
 // (et le degagement de la scrollbar).
-const SIGNAL_LIST_PAD = 6;
+const SIGNAL_LIST_PAD = 3;
 
 // pas vertical par item (hauteur + espacement). Rangee plate (cf. _signal-list.scss):
 // pas d'espacement entre lignes, le pas egale la hauteur d'un item.
@@ -87,7 +87,18 @@ function updateSignalSelection(idx, e) {
         }
         selectionAnchor = idx;
     }
-    renderVirtualList(true);
+    syncSignalSelectionClasses();
+}
+
+// Appelee depuis le mousedown: un redessin complet detacherait l'item presse, et Firefox
+// n'amorce alors jamais le drag natif (il exige que la cible du mousedown reste dans le DOM).
+// La selection n'affecte que la classe `selected`, on la reporte donc sur les noeuds en place.
+function syncSignalSelectionClasses() {
+    const container = document.getElementById('signalList');
+    if (!container) return;
+    container.querySelectorAll('.signal-item').forEach(el => {
+        el.classList.toggle('selected', selectedSignals.has(parseInt(el.dataset.index)));
+    });
 }
 
 // Couleurs des signaux actuellement traces (pour l'etat actif dans la liste).
@@ -325,22 +336,25 @@ function setupSignalListEvents(container) {
         [...group].reverse().forEach(i => {
             if (S.signalsInfo[i]?.loaded === false) ensureSignalPreloaded(i, true);
         });
-
-        // updateSignalSelection a redessine la liste: `item` designe un noeud detache
-        // depuis, la classe doit aller sur l'item courant, relu par son id.
-        const draggedEl = document.getElementById(`signal-item-${idx}`);
-        if (draggedEl) draggedEl.classList.add('dragging');
-        const dropZone = document.getElementById(`dropZone-${S.activeTabId}`);
-        if (dropZone) dropZone.classList.add('active');
     });
 
     // Le drag natif demarre malgre tout sur mouvement (attribut draggable). S'il survient
     // dans la fenetre d'un double-clic, on l'annule pour que le dblclick s'ouvre.
     container.addEventListener('dragstart', e => {
-        if (suppressNextDrag && e.target.closest('.signal-item')) {
+        const item = e.target.closest('.signal-item');
+        if (suppressNextDrag && item) {
             e.preventDefault();
             suppressNextDrag = false;
+            return;
         }
+        if (!item) return;
+        // Firefox exige une donnee pour amorcer le drag.
+        try { e.dataTransfer.setData('text/plain', item.dataset.index); } catch (_) { /* ignore */ }
+        // Etat visuel pose ici et non au mousedown: un simple clic ne declenche pas de
+        // dragend, la zone de depot (et la rangee de boutons qu'elle revele) resterait allumee.
+        item.classList.add('dragging');
+        const dropZone = document.getElementById(`dropZone-${S.activeTabId}`);
+        if (dropZone) dropZone.classList.add('active');
     });
 
     // Clic simple (sans drag: le navigateur supprime le click apres un vrai drag) sur
