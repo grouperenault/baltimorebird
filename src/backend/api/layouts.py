@@ -21,11 +21,12 @@ from config import (
     LAYOUT_VERSION,
 )
 from core import utc_now_iso, is_safe_path
-from mda.layout_import import parse_mda_layout
+from mda.layout_import import parse_mda_layout, parse_mda_xda_layout
 
 layouts_bp = Blueprint("layouts", __name__)
 
 SIGNAL_TRANSFORM_MODES = frozenset({"savgol", "ddt", "integral"})
+MDA_LAYOUT_EXTENSIONS = frozenset({".xdx", ".xdt", ".xda"})
 _FORMULA_LETTER = re.compile(r"[A-Z]")
 _layouts_dir: Optional[Path] = None
 _demo_layouts_dir: Optional[Path] = None
@@ -448,32 +449,35 @@ def delete_layout(layout_id: str):
 @layouts_bp.route("/api/layouts/import-mda", methods=["POST"])
 @optional_auth
 def import_mda_layout():
-    """Importe un layout ETAS MDA (.xdx) et renvoie le layout Baltimore Bird.
+    """Importe un layout ETAS MDA (.xdx, .xdt ou .xda) et renvoie le layout Baltimore Bird.
 
     Le fichier est parse en memoire et n'est pas sauvegarde cote serveur; c'est le
     frontend qui applique le layout (resolution des noms de signaux vers le fichier
     courant via applyLayout).
     """
     if "file" not in request.files:
-        return jsonify({"error": "Fichier .xdx requis"}), 400
+        return jsonify({"error": "Fichier .xdx, .xdt ou .xda requis"}), 400
 
     upload = request.files["file"]
     if not upload.filename:
         return jsonify({"error": "Nom de fichier vide"}), 400
-    if not upload.filename.lower().endswith(".xdx"):
-        return jsonify({"error": "Extension .xdx attendue"}), 400
+    ext = os.path.splitext(upload.filename)[1].lower()
+    if ext not in MDA_LAYOUT_EXTENSIONS:
+        return jsonify({"error": "Extension .xdx, .xdt ou .xda attendue"}), 400
 
     tmp_path: Optional[str] = None
     try:
-        fd, tmp_path = tempfile.mkstemp(suffix=".xdx")
+        fd, tmp_path = tempfile.mkstemp(suffix=ext)
         os.close(fd)
         upload.save(tmp_path)
 
-        with open(tmp_path, "rb") as fh:
-            if fh.read(16) != b"SQLite format 3\x00":
-                return jsonify({"error": "Le fichier n'est pas une base MDA valide"}), 400
-
-        layout = parse_mda_layout(tmp_path)
+        if ext == ".xda":
+            layout = parse_mda_xda_layout(tmp_path)
+        else:
+            with open(tmp_path, "rb") as fh:
+                if fh.read(16) != b"SQLite format 3\x00":
+                    return jsonify({"error": "Le fichier n'est pas une base MDA valide"}), 400
+            layout = parse_mda_layout(tmp_path)
         n_plots = sum(len(t["plots"]) for t in layout["tabs"])
         n_sigs = sum(len(p["signals"]) for t in layout["tabs"] for p in t["plots"])
         return jsonify({

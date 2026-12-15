@@ -15,6 +15,7 @@ Le layout produit respecte exactement le schema consomme par applyLayout cote fr
 """
 
 import sqlite3
+import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional
 
 # Prefixes des tables typees du modele EEE.
@@ -161,3 +162,96 @@ def parse_mda_layout(sqlite_path: str) -> Dict[str, Any]:
         return {"tabs": tabs}
     finally:
         con.close()
+
+
+def _xml_children(element: ET.Element, name: str) -> List[ET.Element]:
+    return [
+        child for child in element
+        if child.tag.rsplit("}", 1)[-1] == name
+    ]
+
+
+def _xml_text(element: ET.Element, name: str) -> Optional[str]:
+    matches = _xml_children(element, name)
+    if not matches or matches[0].text is None:
+        return None
+    return matches[0].text.strip()
+
+
+def parse_mda_xda_layout(xml_path: str) -> Dict[str, Any]:
+    """Parse un export ETAS MDA XML (.xda) en layout Baltimore Bird.
+
+    Chaque oscilloscope devient un onglet et les canaux partageant un StripID
+    deviennent les signaux d'un meme graphique.
+    """
+    root = ET.parse(xml_path).getroot()
+    if root.tag.rsplit("}", 1)[-1] != "CONFIGURATION":
+        raise ValueError("Le fichier n'est pas une configuration MDA valide")
+
+    windows = _xml_children(root, "WINDOWS")
+    if not windows:
+        raise ValueError("Aucune fenetre MDA trouvee dans le fichier")
+
+    tabs: List[Dict[str, Any]] = []
+    for window_index, scope in enumerate(_xml_children(windows[0], "OSZI")):
+        title = _xml_text(scope, "WindowTitle") or f"Untitled {window_index + 1}"
+        plots_by_strip: Dict[str, List[tuple]] = {}
+        strip_order: List[str] = []
+        channel_order = 0
+
+        for axis in _xml_children(scope, "AXIS"):
+            for channel in _xml_children(axis, "CHANNEL"):
+                name = _xml_text(channel, "Channelname")
+                strip_id = _xml_text(channel, "StripID")
+                if not name or not strip_id:
+                    continue
+                name = name.split("\\", 1)[0]
+                if not name:
+                    raise ValueError("Nom de canal MDA vide avant la source")
+
+                if strip_id not in plots_by_strip:
+                    plots_by_strip[strip_id] = []
+                    strip_order.append(strip_id)
+
+                signal_index = _xml_text(channel, "SignalIndex")
+                try:
+                    order = int(signal_index) if signal_index is not None else channel_order
+                except ValueError:
+                    order = channel_order
+                channel_order += 1
+
+                color_text = _xml_text(channel, "Color")
+                color = _color_to_hex(int(color_text)) if color_text else "#cdd6f4"
+                width_text = _xml_text(channel, "LineWidth")
+                try:
+                    width = float(width_text) if width_text else 1.5
+                except ValueError:
+                    width = 1.5
+
+                signal = {
+                    "name": name,
+                    "style": {
+                        "color": color,
+                        "width": width if width > 0 else 1.5,
+                        "dash": "",
+                        "path": "",
+                        "fill": "",
+                    },
+                }
+                plots_by_strip[strip_id].append((order, channel_order, signal))
+
+        plots = []
+        for strip_id in strip_order:
+            ordered_signals = sorted(plots_by_strip[strip_id], key=lambda item: (item[0], item[1]))
+            plots.append({
+                "flex": 1.0,
+                "signals": [signal for _, _, signal in ordered_signals],
+            })
+
+        if plots:
+            tabs.append({"name": title, "plots": plots})
+
+    if not tabs:
+        raise ValueError("Aucun oscilloscope avec des canaux exploitable dans le fichier MDA")
+
+    return {"tabs": tabs}

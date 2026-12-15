@@ -1,5 +1,5 @@
-// Import de layouts ETAS MDA (.xdx) dans Baltimore Bird.
-// Le fichier .xdx (base SQLite) est parse cote serveur (/api/layouts/import-mda) qui
+// Import de layouts ETAS MDA (.xdx / .xdt / .xda) dans Baltimore Bird.
+// Le fichier (base SQLite ou XML) est parse cote serveur (/api/layouts/import-mda) qui
 // renvoie un layout au schema standard; on l'applique via applyLayout, qui resout les
 // noms de signaux vers le fichier courant et ignore les signaux absents.
 (function () {

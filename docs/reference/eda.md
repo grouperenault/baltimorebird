@@ -159,7 +159,7 @@ l'expression multipliée par seconde et doit être renseignée dans l'éditeur.
 
 ## Import de dispositions MDA
 
-Une disposition exportée depuis ETAS MDA (fichier `.xdx`) peut être importée
+Une disposition exportée depuis ETAS MDA (fichier `.xdx`, `.xdt` et `.xda`) peut être importée
 directement via le bouton d'import MDA, afin de reprendre une mise en page existante
 sans la reconstruire manuellement.
 
