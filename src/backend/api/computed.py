@@ -148,6 +148,26 @@ def interp2d(x_values: Any, y_values: Any, x_points: Any, y_points: Any, z_rows:
             + zp[iy + 1, ix] * (1 - tx) * ty + zp[iy + 1, ix + 1] * tx * ty)
 
 
+def cumulative_integral(values: Any, reference_timestamps: np.ndarray) -> np.ndarray:
+    """Integrate a signal cumulatively over its reference timestamps using trapezoids."""
+    timestamps = np.asarray(reference_timestamps, dtype=np.float64)
+    if timestamps.ndim != 1 or not np.all(np.isfinite(timestamps)):
+        raise ValueError("integral: les instants doivent être un tableau de nombres finis")
+    intervals = np.diff(timestamps)
+    if np.any(intervals < 0):
+        raise ValueError("integral: les instants doivent être croissants ou égaux")
+
+    signal = np.asarray(values, dtype=np.float64)
+    if signal.ndim == 0:
+        signal = np.full(timestamps.shape, signal, dtype=np.float64)
+    elif signal.shape != timestamps.shape:
+        raise ValueError("integral: le signal et les instants doivent avoir la même longueur")
+
+    result = np.zeros(timestamps.shape, dtype=np.float64)
+    result[1:] = np.cumsum((signal[:-1] * 0.5 + signal[1:] * 0.5) * intervals)
+    return result
+
+
 # Fonctions dont les arguments peuvent etre des tables litterales.
 TABLE_FUNCTIONS = frozenset({"interp1d", "interp2d"})
 
@@ -167,6 +187,7 @@ ALLOWED_FUNCTIONS: Dict[str, Any] = {
     "where": np.where,
     "interp1d": interp1d,
     "interp2d": interp2d,
+    "integral": cumulative_integral,
 }
 
 FORBIDDEN_PATTERNS: List[str] = [
@@ -330,6 +351,9 @@ class SafeExpressionEvaluator:
         ast.GtE: operator.ge,
     }
 
+    def __init__(self, reference_timestamps: np.ndarray):
+        self.reference_timestamps = reference_timestamps
+
     def evaluate(self, tree: ast.Expression, namespace: Dict[str, Any]) -> Any:
         return self._eval(tree.body, namespace)
 
@@ -423,10 +447,11 @@ class SafeExpressionEvaluator:
         else:
             args = [self._eval(arg, namespace) for arg in node.args]
         kwargs = {keyword.arg: self._eval(keyword.value, namespace) for keyword in node.keywords}
+        if name == "integral":
+            if len(args) != 1 or kwargs:
+                raise ValueError("integral attend un seul argument: integral(A)")
+            return func(args[0], self.reference_timestamps)
         return func(*args, **kwargs)
-
-
-_EVALUATOR = SafeExpressionEvaluator()
 
 
 def compute_formula(
@@ -453,7 +478,7 @@ def compute_formula(
 
     try:
         tree = build_formula_ast(formula)
-        result = _EVALUATOR.evaluate(tree, namespace)
+        result = SafeExpressionEvaluator(reference_timestamps).evaluate(tree, namespace)
 
         # bool est un sous-type d'int; np.bool_/np.float64 scalaires passent par np.generic.
         if isinstance(result, LookupAxis):

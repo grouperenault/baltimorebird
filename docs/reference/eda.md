@@ -151,6 +151,12 @@ cartographie telle qu'elle apparaît dans un tableur, axe x en première ligne e
 première colonne (la case de coin peut être vide ou porter un libellé). Elle est limitée
 à 2 500 valeurs, et une formule à 20 000 caractères.
 
+La fonction `integral(A + B)` calcule l'intégrale cumulée de la somme des signaux
+par la méthode des trapèzes, à partir de zéro au premier échantillon. Elle utilise
+les intervalles de temps réels, même irréguliers, après alignement des signaux sur
+le raster commun. Le temps est en secondes : l'unité du résultat est celle de
+l'expression multipliée par seconde et doit être renseignée dans l'éditeur.
+
 ## Import de dispositions MDA
 
 Une disposition exportée depuis ETAS MDA (fichier `.xdx`) peut être importée

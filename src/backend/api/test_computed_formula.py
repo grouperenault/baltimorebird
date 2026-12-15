@@ -128,6 +128,48 @@ def test_scalar_broadcast():
     print("test_scalar_broadcast OK")
 
 
+def test_integral_of_sum_on_regular_and_irregular_timestamps():
+    data = {"A": np.array([1.0, 3.0, 5.0]), "B": np.ones(3)}
+    assert np.allclose(_run("integral(A + B)", data, np.array([0.0, 1.0, 2.0])), [0, 3, 8])
+    assert np.allclose(_run("integral(A + B)", data, np.array([2.0, 2.5, 4.5])), [0, 1.5, 11.5])
+    assert np.allclose(_run("integral(integral(A + B))", data, np.array([0.0, 1.0, 2.0])), [0, 1.5, 7])
+
+
+def test_integral_uses_irregular_aligned_raster():
+    entries = [
+        {"letter": "A", "name": "fast", "ts": [0, 0.5, 2], "vals": [1, 3, 5], "step": False},
+        {"letter": "B", "name": "slow", "ts": [0, 2], "vals": [2, 2], "step": False},
+    ]
+    data, timestamps, _ = _align_on_common_raster(entries)
+    assert np.allclose(_run("integral(A + B)", data, timestamps), [0, 2, 11])
+
+
+def test_integral_scalar_and_short_time_axes():
+    assert np.allclose(_run("integral(2)", {}, np.array([3.0, 3.0, 4.5])), [0, 0, 3])
+    assert np.array_equal(_run("integral(A)", {"A": np.array([5.0])}, np.array([10.0])), [0])
+    assert _run("integral(2)", {}, np.array([])).size == 0
+
+
+def test_integral_rejects_invalid_time_axis_and_arguments():
+    for timestamps in [np.array([1.0, 0.0]), np.array([0.0, np.nan]), np.array([0.0, np.inf])]:
+        try:
+            _run("integral(A)", {"A": np.ones(2)}, timestamps)
+        except ValueError as exc:
+            assert "integral" in str(exc)
+        else:
+            raise AssertionError(f"Invalid timestamps accepted: {timestamps}")
+
+    for formula in ["integral()", "integral(A, B)"]:
+        assert "integral attend un seul argument" in _fails(formula)
+    assert _fails("integral(A, reference_timestamps=B)")
+    try:
+        _run("integral(A)", {"A": np.ones(2)}, np.array([0.0, 1.0, 2.0]))
+    except ValueError as exc:
+        assert "même longueur" in str(exc)
+    else:
+        raise AssertionError("Mismatched signal and timestamps accepted")
+
+
 # ---------------------------------------------------------------------------
 # Sécurité & erreurs
 # ---------------------------------------------------------------------------
